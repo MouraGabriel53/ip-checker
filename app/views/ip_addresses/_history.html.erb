@@ -1,0 +1,12 @@
+<%= render layout: "dialog", locals: { title: "Histórico de #{@ip.address}" } do %>
+  <% events = @ip.events.order(id: :desc).limit(50).to_a %>
+  <% if events.any? %>
+    <ul class="events">
+      <% events.each do |event| %>
+        <li><time><%= l event.created_at, format: :short %></time> <%= event.description %></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>Nada registrado neste IP ainda.</p>
+  <% end %>
+<% end %>

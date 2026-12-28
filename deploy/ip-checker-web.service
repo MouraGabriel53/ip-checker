@@ -1,0 +1,15 @@
+[Unit]
+Description=IP Checker, painel web
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ipchecker
+WorkingDirectory=/opt/ip-checker
+EnvironmentFile=/etc/ip-checker.env
+ExecStart=/usr/bin/bundle exec puma -C config/puma.rb
+Restart=on-failure
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

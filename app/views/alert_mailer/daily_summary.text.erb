@@ -1,0 +1,12 @@
+<% if @scan_stale -%>
+ATENÇÃO: não há varredura recente com sucesso. O painel pode mostrar como livre um IP que está em uso.
+No servidor, veja: journalctl -u ip-checker@scan -n 30
+
+<% end -%>
+<% if @unregistered.any? || @conflicts.any? || @unclassified_count.positive? -%>
+Pendências na rede:
+
+<%= render "alert_mailer/findings" -%>
+<% end -%>
+IPs fixos livres: <%= @free_count %>
+Painel: <%= panel_url %>

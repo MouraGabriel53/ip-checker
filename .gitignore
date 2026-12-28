@@ -1,0 +1,25 @@
+/.bundle
+/vendor/bundle
+
+# Configuração com senha e chaves
+.env*
+*.env
+/env
+/config/master.key
+/config/*.key
+/config/credentials*
+
+# Banco, cópias, logs e arquivos temporários
+*.sqlite3
+*.sqlite3-*
+/storage/*
+!/storage/.keep
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+/backup/
+*.tar.gz
+
+/public/assets
+/coverage/

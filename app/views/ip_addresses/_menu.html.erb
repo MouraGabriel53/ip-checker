@@ -1,0 +1,23 @@
+<button type="button" class="kebab" popovertarget="menu-<%= ip.octet %>" aria-label="Ações de <%= ip.address %>">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+</button>
+<div class="menu-popup" id="menu-<%= ip.octet %>" popover>
+  <%= link_to (ip.registered? ? "Editar cadastro" : "Cadastrar"), ip_address_path(ip.octet, filters), data: { dialog: true } %>
+  <% if ip.conflicting_mac %>
+    <%= button_to "Aceitar o novo MAC", resolve_conflict_ip_address_path(ip.octet, filters.merge(accept_new_mac: 1)) %>
+    <%= button_to "Manter o MAC esperado", resolve_conflict_ip_address_path(ip.octet, filters) %>
+  <% end %>
+  <% if ip.device && !ip.gateway? %>
+    <hr>
+    <% DeviceKind::LABELS.each do |kind, label| %>
+      <% next if ip.device.confirmed_kind == kind %>
+      <%= button_to "Marcar como #{label}", device_path(ip.device), method: :patch, params: { kind: kind } %>
+    <% end %>
+  <% end %>
+  <hr>
+  <%= link_to "Ver histórico", history_ip_address_path(ip.octet, filters), data: { dialog: true } %>
+  <% if ip.registered? || ip.last_seen_at %>
+    <%= button_to "Liberar IP", release_ip_address_path(ip.octet, filters), class: "danger",
+          form: { onsubmit: "return confirm('Liberar #{ip.address}? O cadastro sai da lista e fica só no histórico.')" } %>
+  <% end %>
+</div>

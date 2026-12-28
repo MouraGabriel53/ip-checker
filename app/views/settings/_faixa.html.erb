@@ -1,0 +1,7 @@
+<% { "Zona Fixa" => "fixed", "Zona DHCP" => "dhcp" }.each do |name, zone| %>
+  <h2><%= name %></h2>
+  <div class="pairs">
+    <div><%= f.label :"#{zone}_first_address", "Primeiro IP" %><%= f.text_field :"#{zone}_first_address", required: zone == "fixed" %></div>
+    <div><%= f.label :"#{zone}_last_address", "Último IP" %><%= f.text_field :"#{zone}_last_address", required: zone == "fixed" %></div>
+  </div>
+<% end %>

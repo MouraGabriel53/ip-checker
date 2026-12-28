@@ -1,0 +1,21 @@
+<% content_for :title, "Configurações" %>
+<h1>Configurações</h1>
+<nav class="tabs" aria-label="Seções">
+  <% SettingsController::SECTIONS.each do |key, label| %>
+    <%= link_to label, setting_path(key), "aria-current": ("page" if key == @section) %>
+  <% end %>
+</nav>
+
+<%= form_with model: @setting, url: setting_path(@section), method: :patch, scope: :setting, class: "panel settings" do |f| %>
+  <%= render @section, f: f %>
+  <div data-result>
+    <% if @setting.errors.any? %>
+      <ul class="message problem" role="alert"><% @setting.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul>
+    <% end %>
+    <% if @test_sent %><p class="message ok" role="status"><%= @test_sent %></p><% end %>
+  </div>
+  <div class="actions">
+    <button class="button">Salvar</button>
+    <% if @section == "email" %><button name="test" value="1" data-test>Testar</button><% end %>
+  </div>
+<% end %>

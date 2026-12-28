@@ -1,0 +1,10 @@
+[Unit]
+Description=IP Checker, varredura a cada 5 minutos
+
+[Timer]
+OnActiveSec=10s
+OnUnitInactiveSec=5min
+Unit=ip-checker@scan.service
+
+[Install]
+WantedBy=timers.target

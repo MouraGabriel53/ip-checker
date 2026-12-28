@@ -1,0 +1,5 @@
+Restam <%= @count %> IPs livres na Zona Fixa (<%= NetworkRange.address(NetworkRange.fixed.first) %> a <%= NetworkRange.fixed.last %>).
+
+Para recuperar IPs, libere no painel os cadastros de equipamentos que não existem mais. A coluna "Visto" mostra há quanto tempo cada um não responde.
+
+Painel: <%= panel_url("?view=cadastrados") %>

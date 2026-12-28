@@ -1,0 +1,9 @@
+[Unit]
+Description=IP Checker, varredura pedida pelo painel
+
+[Path]
+PathExists=/var/lib/ip-checker/run-scan
+Unit=ip-checker@scan.service
+
+[Install]
+WantedBy=multi-user.target

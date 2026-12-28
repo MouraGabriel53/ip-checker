@@ -1,0 +1,18 @@
+# %i é o nome da tarefa: scan ou summary
+[Unit]
+Description=IP Checker, tarefa %i
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ipchecker
+WorkingDirectory=/opt/ip-checker
+EnvironmentFile=/etc/ip-checker.env
+# Apaga o pedido do painel antes de atender, para um clique durante a varredura valer outra.
+ExecStartPre=/bin/rm -f /var/lib/ip-checker/run-%i
+ExecStart=/usr/bin/bundle exec rake ips:%i
+TimeoutStartSec=4min
+# Só isto permite enviar ARP sem rodar como root. O painel web não recebe.
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+NoNewPrivileges=true

@@ -1,0 +1,92 @@
+<% content_for :title, @ip.address if @ip && !@choosing %>
+<div class="heading">
+  <h1>IPs da rede</h1>
+  <% if @last_scan %><p>Última varredura: <%= l @last_scan.created_at, format: :short %></p><% end %>
+</div>
+
+<% if params[:waiting] %>
+  <p class="message" role="status" data-scan-url="<%= scan_path(after: params[:waiting]) %>" data-done-url="<%= root_path(filters) %>">Varrendo a rede. A lista atualiza sozinha em alguns segundos.</p>
+<% end %>
+<% if @scan_error %>
+  <p class="message problem" role="alert"><strong>A última varredura falhou.</strong> <%= @scan_error %></p>
+<% end %>
+<% if @scan_stale %>
+  <p class="message problem" role="alert">
+    <strong>Sem varredura recente.</strong>
+    <%= @last_scan ? "A última com sucesso foi há #{time_ago_in_words(@last_scan.created_at)}." : "Nenhuma terminou com sucesso ainda." %>
+    Um IP marcado como livre pode estar em uso.
+  </p>
+<% end %>
+<% unless MailSetting.current.ready? %>
+  <p class="message">Os avisos só aparecem aqui até você <%= link_to "configurar o e-mail", setting_path("email") %>.</p>
+<% end %>
+
+<% if @last_scan && MailSetting.current.low_free?(@groups["livres"].size) %>
+  <p class="message warning"><strong>Restam <%= @groups["livres"].size %> IPs livres na Zona Fixa.</strong></p>
+<% end %>
+
+<div class="cards" data-live="cards">
+  <% { "uso" => "Em uso agora", "cadastrados" => "Cadastrados", "sem-dono" => "Sem dono",
+       "a-classificar" => "A classificar", "livres" => "Livres" }.each do |key, label| %>
+    <%= link_to root_path(filters(view: (key unless @view == key), tag: nil)), class: "card #{key}", "aria-current": ("true" if @view == key) do %>
+      <span><%= label %></span>
+      <span><b><%= @groups[key].size %></b></span>
+    <% end %>
+  <% end %>
+</div>
+
+<div class="tools">
+  <%= form_with url: root_path, method: :get, class: "search", data: { live_search: true } do |f| %>
+    <% filters(q: nil).each do |name, value| %><%= f.hidden_field name, value: value, id: nil %><% end %>
+    <%= f.search_field :q, value: params[:q], placeholder: "Buscar por IP, dono, hostname, finalidade, tag ou MAC", "aria-label": "Buscar" %>
+  <% end %>
+  <%= button_to "Varrer agora", scan_path(filters), disabled: params[:waiting].present?, form: { data: { live: "scan" } } %>
+  <%= link_to "Cadastrar", new_ip_address_path(filters), data: { dialog: true, live: "new" }, class: "button" %>
+</div>
+
+<div data-live="tags">
+  <% if @all_tags.any? || filters.any? || @groups["pessoais"].any? %>
+    <div class="tags">
+      <% if @all_tags.any? %><span>Tags</span><% end %>
+      <% @all_tags.each do |name| %>
+        <%= link_to name, root_path(filters(tag: (name unless params[:tag] == name), view: (@view unless @view == "livres"))), "aria-current": ("true" if params[:tag] == name) %>
+      <% end %>
+      <% if @groups["pessoais"].any? %>
+        <%= link_to "PCs e celulares na Zona DHCP: #{@groups["pessoais"].size}", root_path(filters(view: ("pessoais" unless @view == "pessoais"), tag: nil)), "aria-current": ("true" if @view == "pessoais") %>
+      <% end %>
+      <% if filters.any? %><%= link_to "Limpar filtros", root_path, class: "clear" %><% end %>
+    </div>
+  <% end %>
+</div>
+
+<div class="list" data-live="list">
+    <% if @ips.empty? %>
+      <p><%= filters.any? ? "Nenhum IP com esses filtros." : "Nenhum IP em uso ou cadastrado ainda." %></p>
+    <% elsif @view == "livres" %>
+      <div class="free-ips">
+        <% @ips.each do |ip| %><%= link_to ip.address, ip_address_path(ip.octet, filters), data: { dialog: true } %><% end %>
+      </div>
+    <% else %>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>IP</th><th>Dono</th><th>Hostname</th><th>Finalidade</th><th>Tags</th><th>Tipo</th><th>Situação</th><th>Visto</th><th><span class="sr">Ações</span></th></tr></thead>
+          <tbody>
+            <% @ips.each do |ip| %>
+              <tr>
+                <th scope="row"><%= ip.address %><% unless ip.fixed? %><small><%= ip.scanned? ? "Zona DHCP" : "fora das zonas" %></small><% end %></th>
+                <td><%= ip.owner || "—" %></td>
+                <td><%= ip.hostname.presence || "—" %></td>
+                <td><%= ip.purpose || (ip.gateway? ? "Gateway da rede" : "—") %></td>
+                <td><% ip.tag_list.each do |name| %><span class="tag"><%= name %></span> <% end %></td>
+                <td><%= kind_label(ip) %><% if ip.device && !ip.device.confirmed_kind && !ip.gateway? %><small><%= ip.device.reason %></small><% end %></td>
+                <td><%= status_badge(ip) %></td>
+                <td class="seen <%= "online" if ip.online?(@last_scan) %>"><%= last_seen(ip) %></td>
+                <td class="actions-cell"><%= render "menu", ip: ip %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+</div>
+<%= render(@history ? "history" : "form") if @ip %>

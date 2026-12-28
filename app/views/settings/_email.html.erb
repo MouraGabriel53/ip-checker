@@ -1,0 +1,11 @@
+<div class="pairs">
+  <div><%= f.label :smtp_host %><%= f.text_field :smtp_host, required: true, placeholder: "Ex.: mail.suaempresa.com.br" %></div>
+  <div><%= f.label :smtp_port %><%= f.number_field :smtp_port, required: true, min: 1, max: 65_535 %></div>
+  <div><%= f.label :security %><%= f.select :security, MailSetting::SECURITY.invert.to_a %></div>
+  <div><%= f.label :sender %><%= f.email_field :sender, required: true %></div>
+  <div><%= f.label :username, "Usuário (opcional)" %><%= f.text_field :username, autocomplete: "off" %></div>
+  <div><%= f.label :password %><%= f.password_field :password, autocomplete: "new-password", placeholder: ("Já salva" if @setting.password_in_database.present?) %></div>
+</div>
+<label class="check"><%= f.check_box :verify_certificate %> Verificar o certificado do servidor</label>
+<%= f.label :recipients, "Para (vários: separe por vírgula)" %><%= f.text_field :recipients, required: true %>
+<%= f.label :cc, "Com cópia para (opcional, vários: separe por vírgula)" %><%= f.text_field :cc %>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <title><%= content_for(:title) || "IPs da rede" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <%= csrf_meta_tags %>
+    <%= stylesheet_link_tag :app %>
+    <%= javascript_include_tag "panel", defer: true %>
+  </head>
+  <body>
+    <nav class="menu" aria-label="Principal">
+      <%= link_to root_path, "aria-label": "Lista de IPs", title: "Lista de IPs", "aria-current": ("page" unless controller_name == "settings") do %>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>
+      <% end %>
+      <%= link_to setting_path("email"), "aria-label": "Configurações", title: "Configurações", "aria-current": ("page" if controller_name == "settings") do %>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>
+      <% end %>
+    </nav>
+    <main>
+      <% if notice %><p class="message ok" role="status"><%= notice %></p><% end %>
+      <% if alert %><p class="message problem" role="alert"><%= alert %></p><% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

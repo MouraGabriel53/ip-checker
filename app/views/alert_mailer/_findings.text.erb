@@ -1,0 +1,22 @@
+<% if @unregistered.any? -%>
+EM USO SEM DONO
+<% @unregistered.each do |ip| -%>
+- <%= ip.address %><%= " (Zona DHCP)" unless ip.fixed? %>, <%= [ DeviceKind::LABELS[ip.kind], ip.device&.vendor ].compact.join(", ").presence || "tipo desconhecido" %>, MAC <%= ip.last_seen_mac %>
+  Cadastrar: <%= panel_url("ips/#{ip.octet}") %>
+<% end -%>
+
+<% end -%>
+<% if @conflicts.any? -%>
+MAC DIFERENTE DO ESPERADO
+Pode ser troca de equipamento ou dois equipamentos com o mesmo IP.
+<% @conflicts.each do |ip| -%>
+- <%= ip.address %><%= " (#{[ ip.owner, ip.hostname.presence ].compact.join(", ")})" if ip.registered? %>: esperado <%= ip.registered_mac || ip.last_seen_mac %>, apareceu <%= ip.conflicting_mac %>
+  Resolver: <%= panel_url("ips/#{ip.octet}") %>
+<% end -%>
+
+<% end -%>
+<% if @unclassified_count.positive? -%>
+A CLASSIFICAR: <%= @unclassified_count %> aparelho(s) na Zona DHCP que o sistema não reconheceu
+  Dizer o que são: <%= panel_url("?view=a-classificar") %>
+
+<% end -%>

@@ -1,0 +1,48 @@
+<%= render layout: "dialog", locals: { title: @choosing ? "Cadastrar IP" : "#{@ip.registered? ? "Editar" : "Cadastrar"} #{@ip.address}" } do %>
+  <% if @choosing %>
+    <% if @findings.free.empty? %><p class="message warning">Nenhum IP livre na Zona Fixa.</p><% end %>
+    <% if @scan_stale %><p class="message warning">Sem varredura recente: um IP listado como livre pode estar em uso.</p><% end %>
+  <% else %>
+    <p class="hint">
+      <%= status_badge(@ip) %>
+      <% if @ip.last_seen_mac %>Visto: <%= last_seen(@ip).downcase %>, MAC <%= @ip.last_seen_mac %><%= ", #{@ip.device.vendor}" if @ip.device&.vendor %><% else %>Nunca visto na rede<% end %>
+    </p>
+
+    <% if @ip.conflicting_mac %>
+      <div class="message problem">
+        <p>Apareceu o MAC <strong><%= @ip.conflicting_mac %></strong>, mas o esperado é <strong><%= @ip.registered_mac || @ip.last_seen_mac %></strong>. O equipamento foi trocado ou há dois com o mesmo IP.</p>
+        <div class="actions">
+          <%= button_to "Aceitar o novo MAC", resolve_conflict_ip_address_path(@ip.octet, filters.merge(accept_new_mac: 1)) %>
+          <%= button_to "Manter o esperado", resolve_conflict_ip_address_path(@ip.octet, filters) %>
+        </div>
+      </div>
+    <% end %>
+    <% if @ip.scanned? && !@ip.fixed? %>
+      <p class="message warning">Este IP está na Zona DHCP. Se foi fixado na mão, o roteador pode entregá-lo a outro aparelho. Mude para a Zona Fixa ou crie uma reserva de endereço no roteador.</p>
+    <% end %>
+  <% end %>
+
+  <%= form_with model: @ip, url: (@choosing ? ip_addresses_path(filters) : ip_address_path(@ip.octet, filters)), method: (@choosing ? :post : :patch), scope: :ip_address do |f| %>
+    <% if @ip.errors.any? %>
+      <ul class="message problem" role="alert"><% @ip.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul>
+    <% end %>
+    <% if @choosing %>
+      <%= label_tag :octet, "IP" %>
+      <%= select_tag :octet, options_for_select(@findings.free.map { |ip| [ ip.address, ip.octet ] }, @ip.octet), required: true, autofocus: true %>
+    <% end %>
+    <div class="pairs">
+      <div><%= f.label :owner %><%= f.text_field :owner, required: true, autofocus: !@choosing %></div>
+      <div><%= f.label :hostname %><%= f.text_field :hostname %></div>
+    </div>
+    <%= f.label :purpose %><%= f.text_field :purpose, required: true, placeholder: "Ex.: Comando da esteira 2" %>
+    <%= f.label :tags, "Tags, separadas por vírgula" %><%= f.text_field :tags, placeholder: "Ex.: plc, linha 2" %>
+    <div class="pairs">
+      <div><%= f.label :assigned_on %><%= f.date_field :assigned_on, required: true %></div>
+      <div><%= f.label :registered_mac, "MAC (opcional)" %><%= f.text_field :registered_mac, placeholder: "A varredura preenche" %></div>
+    </div>
+    <div class="actions">
+      <button class="button">Salvar</button>
+      <%= link_to "Cancelar", root_path(filters), class: "button secondary", data: { close: true } %>
+    </div>
+  <% end %>
+<% end %>

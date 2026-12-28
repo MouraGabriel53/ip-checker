@@ -1,0 +1,25 @@
+pt-BR:
+  activerecord:
+    attributes:
+      ip_address:
+        owner: Dono
+        hostname: Hostname
+        purpose: Finalidade
+        tags: Tags
+        assigned_on: Em uso desde
+        registered_mac: MAC
+      network_setting:
+        fixed_first_address: Primeiro IP da Zona Fixa
+        fixed_last_address: Último IP da Zona Fixa
+        dhcp_first_address: Primeiro IP da Zona DHCP
+        dhcp_last_address: Último IP da Zona DHCP
+      mail_setting:
+        smtp_host: Servidor SMTP
+        smtp_port: Porta
+        security: Segurança
+        username: Usuário
+        password: Senha
+        sender: Remetente
+        recipients: Para
+        cc: Cópia
+        low_free_threshold: Limite de IPs livres
