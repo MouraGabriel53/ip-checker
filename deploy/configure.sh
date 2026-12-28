@@ -25,7 +25,7 @@ DATABASE_PATH=$DATA/production.sqlite3
 SECRET_KEY_BASE=$(openssl rand -hex 64)
 PORT=3000
 
-# Senha do painel (qualquer nome de usuário serve)
+# Senha da tela Configurações (qualquer nome de usuário serve). O resto do painel é aberto.
 PANEL_PASSWORD=$(openssl rand -hex 6)
 PANEL_URL=http://$address:3000
 

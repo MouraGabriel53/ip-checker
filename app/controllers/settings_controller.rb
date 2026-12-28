@@ -7,6 +7,7 @@ class SettingsController < ApplicationController
     "faixa" => NetworkSetting::LIMITS.map { |limit| :"#{limit}_address" }
   }.freeze
 
+  before_action :require_password
   before_action :load_section
 
   def show = nil
@@ -14,8 +15,10 @@ class SettingsController < ApplicationController
   def update
     attributes = params.expect(setting: FIELDS[@section])
     # A senha salva nunca volta para a tela; campo vazio significa "manter".
-    attributes.delete(:password) if attributes[:password].blank?
+    keep_password = attributes[:password].blank?
+    attributes.delete(:password) if keep_password
     @setting.assign_attributes(attributes)
+    @setting.drop_password_if_connection_changed if @section == "email" && keep_password
 
     if @section == "email" && params[:test]
       send_test
@@ -29,6 +32,20 @@ class SettingsController < ApplicationController
   end
 
   private
+
+  # Uma senha compartilhada, só aqui: a lista e o cadastro ficam abertos para cada
+  # pessoa registrar o próprio IP. Não identifica quem fez cada alteração.
+  def require_password
+    password = ENV["PANEL_PASSWORD"].presence
+    if password.nil?
+      return unless Rails.env.production?
+      return render plain: "Configurações está bloqueada. Defina PANEL_PASSWORD na configuração do servidor.", status: :service_unavailable
+    end
+
+    authenticate_or_request_with_http_basic("Configurações do IP Checker") do |_user, given|
+      ActiveSupport::SecurityUtils.secure_compare(given, password)
+    end
+  end
 
   def load_section
     @section = params[:section]

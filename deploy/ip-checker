@@ -9,7 +9,7 @@ host=${url#*://}
 host=${host%%[:/]*}
 
 echo "Painel: $url"
-echo "Senha: $(sed -n 's/^PANEL_PASSWORD=//p' "$CONFIG") (o usuário pode ser qualquer um)"
+echo "Senha de Configurações: $(sed -n 's/^PANEL_PASSWORD=//p' "$CONFIG") (o usuário pode ser qualquer um; o resto do painel não pede senha)"
 echo "Serviço: $(systemctl is-active ip-checker-web.service || true)"
 if [[ $host =~ ^[0-9.]+$ && " $(hostname -I) " != *" $host "* ]]; then
   echo "ATENÇÃO: este servidor não usa mais o IP $host. IPs atuais: $(hostname -I)"

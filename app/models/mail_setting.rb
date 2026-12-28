@@ -1,18 +1,28 @@
 class MailSetting < ApplicationRecord
   SECURITY = { "starttls" => "STARTTLS", "tls" => "SSL/TLS", "none" => "Nenhuma, só rede local" }.freeze
 
+  CONNECTION = %w[smtp_host smtp_port security verify_certificate username].freeze
+
   encrypts :password
 
   normalizes :smtp_host, :username, :sender, :recipients, :cc, with: ->(value) { value.strip.presence }
 
   # A tela de notificações é salva sozinha, por isso não cobra os campos do e-mail.
   validates :smtp_host, :sender, :recipients, presence: true, on: :email
+  validates :password, presence: { message: "precisa ser digitada. A senha salva só vale para o mesmo servidor e usuário" },
+    on: :email, if: -> { username.present? }
   validates :smtp_port, numericality: { only_integer: true, in: 1..65_535 }
   validates :low_free_threshold, numericality: { only_integer: true, in: 1..254 }, allow_nil: true
   validate :addresses_look_valid
   validates :security, inclusion: { in: SECURITY.keys }
 
   def self.current = first || new
+
+  # Sem isto, quem entra em Configurações apontaria para um servidor próprio e
+  # receberia a senha salva no primeiro envio.
+  def drop_password_if_connection_changed
+    self.password = nil if changed.intersect?(CONNECTION)
+  end
 
   def ready? = smtp_host.present? && sender.present? && recipient_list.any?
 

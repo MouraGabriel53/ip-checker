@@ -15,7 +15,7 @@ Varre a rede toda, mostra quais IPs fixos estão livres e quem usa cada equipame
    sudo apt install ./ip-checker_*_amd64.deb
    ```
 
-O instalador descobre a placa, a sub-rede e o gateway, gera a senha do painel e mostra o endereço no final. A primeira varredura roda em segundos. Para ver o endereço e a senha de novo, rode `sudo ip-checker`.
+O instalador descobre a placa, a sub-rede e o gateway, gera a senha de Configurações e mostra o endereço no final. A primeira varredura roda em segundos. Para ver o endereço e a senha de novo, rode `sudo ip-checker`.
 
 O painel sobe junto com a VM e volta sozinho em 5 segundos se cair. No Ubuntu Desktop, o IP Checker também aparece no menu de aplicativos.
 
@@ -58,7 +58,7 @@ Na Zona DHCP, um IP sem cadastro sai da lista 7 dias depois da última resposta,
 
 Servidor de e-mail, destinatários, notificações e faixa de IP ficam em "Configurações", no painel. Mudar a faixa não apaga cadastro nem histórico.
 
-Placa de rede, sub-rede, gateway e senha do painel ficam em `/etc/ip-checker.env`. Depois de mudar, rode `sudo systemctl restart ip-checker-web`.
+Placa de rede, sub-rede, gateway e senha de Configurações ficam em `/etc/ip-checker.env`. Depois de mudar, rode `sudo systemctl restart ip-checker-web`.
 
 Para mudar o horário do resumo, rode `sudo systemctl edit --full ip-checker-summary.timer`. A sua versão continua valendo depois de atualizar.
 
@@ -94,7 +94,8 @@ Só a tarefa de varredura recebe a permissão de enviar ARP (`CAP_NET_RAW`). O p
 
 - Só funciona em rede /24 (máscara 255.255.255.0), e a varredura não alcança outra sub-rede.
 - "Livre" quer dizer sem cadastro e nunca visto. Um equipamento desligado desde a instalação ainda não apareceu.
-- A senha do painel é uma só. O histórico diz o que mudou, não quem mudou.
+- A lista e o cadastro não pedem senha: quem alcança a rede pode ver e mudar os registros. Só Configurações pede, e a senha é uma só. O histórico diz o que mudou, não quem mudou.
+- Para mudar o servidor ou o usuário do e-mail, é preciso digitar a senha dele de novo. Assim ninguém desvia a senha salva para outro servidor.
 - O painel usa HTTP. Use dentro da rede ou pela VPN, e não o exponha na internet.
 - A varredura não enxerga quem está em casa pela VPN, só a rede local.
 
