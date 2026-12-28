@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Mostra o endereço, a senha e a situação do painel. Uso: sudo ip-checker
+set -euo pipefail
+[ "$(id -u)" -eq 0 ] || { echo "Rode com sudo: sudo ip-checker"; exit 1; }
+
+CONFIG=/etc/ip-checker.env
+url=$(sed -n 's/^PANEL_URL=//p' "$CONFIG")
+host=${url#*://}
+host=${host%%[:/]*}
+
+echo "Painel: $url"
+echo "Senha de Configurações: $(sed -n 's/^PANEL_PASSWORD=//p' "$CONFIG") (o usuário pode ser qualquer um; o resto do painel não pede senha)"
+echo "Serviço: $(systemctl is-active ip-checker-web.service || true)"
+if [[ $host =~ ^[0-9.]+$ && " $(hostname -I) " != *" $host "* ]]; then
+  echo "ATENÇÃO: este servidor não usa mais o IP $host. IPs atuais: $(hostname -I)"
+  echo "Corrija PANEL_URL, SUBNET_PREFIX e GATEWAY_IP em $CONFIG e rode: sudo systemctl restart ip-checker-web"
+fi

@@ -1,0 +1,14 @@
+#!/bin/bash
+set -e
+[ ! -d /run/systemd/system ] || systemctl daemon-reload
+case "$1" in
+  remove|purge)
+    rm -rf /opt/ip-checker/tmp /opt/ip-checker/log
+    rmdir --ignore-fail-on-non-empty /opt/ip-checker 2>/dev/null || true
+    systemctl reset-failed 'ip-checker*' 2>/dev/null || true
+    if [ -e /etc/ip-checker.env ] || [ -d /var/lib/ip-checker ]; then
+      echo "Banco e senha foram mantidos. Para apagar tudo, sem volta:"
+      echo "  sudo rm -r /var/lib/ip-checker /etc/ip-checker.env"
+    fi
+    ;;
+esac

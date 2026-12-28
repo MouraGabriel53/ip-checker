@@ -23,3 +23,6 @@
 
 /public/assets
 /coverage/
+
+# Pacotes gerados por packaging/build-deb.sh
+/dist/

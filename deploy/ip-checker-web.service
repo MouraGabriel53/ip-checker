@@ -2,13 +2,18 @@
 Description=IP Checker, painel web
 After=network-online.target
 Wants=network-online.target
+# Sem limite de tentativas: o painel volta sozinho mesmo depois de muitas quedas seguidas.
+StartLimitIntervalSec=0
 
 [Service]
+Type=notify
 User=ipchecker
 WorkingDirectory=/opt/ip-checker
 EnvironmentFile=/etc/ip-checker.env
 ExecStart=/usr/bin/bundle exec puma -C config/puma.rb
-Restart=on-failure
+Restart=always
+RestartSec=5
+WatchdogSec=60
 NoNewPrivileges=true
 
 [Install]

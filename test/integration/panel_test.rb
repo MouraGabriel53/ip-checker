@@ -61,8 +61,8 @@ class PanelTest < ActionDispatch::IntegrationTest
     assert_no_match "segredo-smtp", response.body
     assert_no_match "segredo-smtp", MailSetting.connection.select_value("SELECT password FROM mail_settings")
 
-    patch setting_path("email"), params: { setting: EMAIL.merge(password: "", smtp_port: 26) }
-    assert_equal [ "segredo-smtp", 26 ], MailSetting.current.then { |s| [ s.password, s.smtp_port ] }
+    patch setting_path("email"), params: { setting: EMAIL.merge(password: "", cc: "") }
+    assert_equal [ "segredo-smtp", nil ], MailSetting.current.then { |s| [ s.password, s.cc ] }
   end
 
   test "testa o e-mail com o que está na tela sem gravar" do
@@ -73,10 +73,33 @@ class PanelTest < ActionDispatch::IntegrationTest
     assert_equal 0, MailSetting.count
 
     MailSetting.create!(EMAIL)
-    patch setting_path("email"), params: { setting: EMAIL.merge(password: "", smtp_host: "outro.test"), test: 1 }
+    patch setting_path("email"), params: { setting: EMAIL.merge(password: "", sender: "x@b.test"), test: 1 }
     sent = ActionMailer::Base.deliveries.last.delivery_method.settings
-    assert_equal [ "outro.test", "segredo-smtp" ], sent.values_at(:address, :password)
-    assert_equal "smtp.test", MailSetting.current.smtp_host
+    assert_equal [ "smtp.test", "segredo-smtp" ], sent.values_at(:address, :password)
+    assert_equal "a@b.test", MailSetting.current.sender
+  end
+
+  test "não usa a senha salva quando o servidor ou o usuário muda" do
+    MailSetting.create!(EMAIL)
+    { smtp_host: "outro.test", smtp_port: 26, security: "tls", verify_certificate: "0", username: "outro" }.each do |field, value|
+      [ {}, { test: 1 } ].each do |button|
+        patch setting_path("email"), params: { setting: EMAIL.merge(field => value, password: ""), **button }
+        assert_response :unprocessable_entity
+        assert_select "[data-result] .problem", /Senha precisa ser digitada/
+      end
+    end
+    assert_empty ActionMailer::Base.deliveries
+    assert_equal [ "smtp.test", "segredo-smtp" ], MailSetting.current.then { |s| [ s.smtp_host, s.password ] }
+
+    patch setting_path("email"), params: { setting: EMAIL.merge(smtp_host: "outro.test") }
+    assert_equal [ "outro.test", "segredo-smtp" ], MailSetting.current.then { |s| [ s.smtp_host, s.password ] }
+  end
+
+  test "tirar o usuário apaga a senha salva" do
+    MailSetting.create!(EMAIL)
+    patch setting_path("email"), params: { setting: EMAIL.merge(username: "", password: "") }
+    assert_redirected_to setting_path("email")
+    assert_nil MailSetting.current.password
   end
 
   test "servidor de e-mail por nome avisa quando o DNS não o encontra" do
@@ -235,11 +258,25 @@ class PanelTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "pede a senha quando ela está configurada" do
+  test "só Configurações pede a senha" do
     ENV["PANEL_PASSWORD"] = "segredo"
     get root_path
+    assert_response :success
+    post ip_addresses_path, params: { octet: 7, ip_address: registration }
+    assert_equal "Ana", ip(7).owner
+
+    %w[email notificacoes faixa].each do |section|
+      get setting_path(section)
+      assert_response :unauthorized
+    end
+    patch setting_path("email"), params: { setting: EMAIL }
     assert_response :unauthorized
-    get root_path, headers: { "Authorization" => ActionController::HttpAuthentication::Basic.encode_credentials("x", "segredo") }
+    patch setting_path("email"), params: { setting: EMAIL, test: 1 }
+    assert_response :unauthorized
+    assert_equal 0, MailSetting.count
+    assert_empty ActionMailer::Base.deliveries
+
+    get setting_path("email"), headers: { "Authorization" => ActionController::HttpAuthentication::Basic.encode_credentials("x", "segredo") }
     assert_response :success
   ensure
     ENV.delete("PANEL_PASSWORD")

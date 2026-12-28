@@ -1,0 +1,15 @@
+#!/bin/bash
+set -e
+
+# Instalação anterior feita pelo install.sh. Código e serviços antigos saem do caminho:
+# os serviços em /etc/systemd/system teriam prioridade sobre os do pacote.
+if [ "$1" = install ] && [ -d /opt/ip-checker ] && ! dpkg-query -S /opt/ip-checker >/dev/null 2>&1; then
+  systemctl stop ip-checker-web.service ip-checker-scan.timer ip-checker-scan.path ip-checker-summary.timer ip-checker@scan.service 2>/dev/null || true
+  old=/opt/ip-checker.antes-do-deb-$(date +%Y%m%d%H%M%S)
+  mv /opt/ip-checker "$old"
+  for unit in ip-checker-web.service ip-checker@.service ip-checker-scan.timer ip-checker-scan.path; do
+    [ ! -f "/etc/systemd/system/$unit" ] || mv "/etc/systemd/system/$unit" "$old/"
+  done
+  [ ! -f /usr/local/bin/ip-checker ] || mv /usr/local/bin/ip-checker "$old/"
+  echo "A instalação anterior foi guardada em $old. Banco e senha continuam os mesmos."
+fi

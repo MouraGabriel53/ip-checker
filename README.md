@@ -4,19 +4,22 @@ Varre a rede toda, mostra quais IPs fixos estão livres e quem usa cada equipame
 
 ## Instalar na VM do Proxmox
 
-1. Crie uma VM com **Ubuntu Server 24.04**. 1 vCPU, 2 GB de RAM e 10 GB de disco bastam.
+1. Crie uma VM com **Ubuntu 24.04 ou 26.04** (Server ou Desktop, 64 bits). 1 vCPU, 2 GB de RAM e 10 GB de disco bastam.
 2. Na placa de rede da VM, escolha a bridge ligada à rede local, como 192.168.0.0/24 (normalmente `vmbr0`). Não use NAT: ARP não atravessa roteador, e a varredura não veria nada.
 3. Dê um IP fixo à VM durante a instalação do Ubuntu: endereço `192.168.0.X/24`, gateway `192.168.0.1`. Antes, confirme que o IP está livre, por exemplo com `sudo arping 192.168.0.X` de outra máquina da rede.
 4. Copie o pacote para a VM e instale:
 
    ```bash
-   scp ip-checker.tar.gz usuario@192.168.0.X:
+   scp ip-checker_*_amd64.deb usuario@192.168.0.X:
    ssh usuario@192.168.0.X
-   tar xzf ip-checker.tar.gz
-   sudo ./ip-checker/install.sh
+   sudo apt install ./ip-checker_*_amd64.deb
    ```
 
-O instalador descobre a placa, a sub-rede e o gateway, gera a senha do painel e mostra o endereço no final. A primeira varredura roda em segundos.
+O instalador descobre a placa, a sub-rede e o gateway, gera a senha de Configurações e mostra o endereço no final. A primeira varredura roda em segundos. Para ver o endereço e a senha de novo, rode `sudo ip-checker`.
+
+O painel sobe junto com a VM e volta sozinho em 5 segundos se cair. No Ubuntu Desktop, o IP Checker também aparece no menu de aplicativos.
+
+Se a VM já tinha o IP Checker instalado pelo `install.sh`, instale o pacote por cima: banco, senha e configuração continuam, e o código antigo fica guardado em `/opt/ip-checker.antes-do-deb-DATA`.
 
 ## Conferir se está enxergando a rede
 
@@ -55,13 +58,15 @@ Na Zona DHCP, um IP sem cadastro sai da lista 7 dias depois da última resposta,
 
 Servidor de e-mail, destinatários, notificações e faixa de IP ficam em "Configurações", no painel. Mudar a faixa não apaga cadastro nem histórico.
 
-Placa de rede, sub-rede, gateway e senha do painel ficam em `/etc/ip-checker.env`. Depois de mudar, rode `sudo systemctl restart ip-checker-web`.
+Placa de rede, sub-rede, gateway e senha de Configurações ficam em `/etc/ip-checker.env`. Depois de mudar, rode `sudo systemctl restart ip-checker-web`.
 
-O horário do resumo está em `/etc/systemd/system/ip-checker-summary.timer`.
+Para mudar o horário do resumo, rode `sudo systemctl edit --full ip-checker-summary.timer`. A sua versão continua valendo depois de atualizar.
 
 ## Atualizar e fazer backup
 
-Para atualizar, extraia o pacote novo e rode o `install.sh` outra vez. Banco e configuração são mantidos.
+Para atualizar, instale o `.deb` novo com o mesmo comando da instalação. Banco e configuração são mantidos.
+
+Para remover, use `sudo apt remove ip-checker`. Banco e senha ficam no servidor, mesmo com `purge`; o comando para apagá-los aparece no final.
 
 Para copiar o banco com o sistema ligado:
 
@@ -89,12 +94,19 @@ Só a tarefa de varredura recebe a permissão de enviar ARP (`CAP_NET_RAW`). O p
 
 - Só funciona em rede /24 (máscara 255.255.255.0), e a varredura não alcança outra sub-rede.
 - "Livre" quer dizer sem cadastro e nunca visto. Um equipamento desligado desde a instalação ainda não apareceu.
-- A senha do painel é uma só. O histórico diz o que mudou, não quem mudou.
+- A lista e o cadastro não pedem senha: quem alcança a rede pode ver e mudar os registros. Só Configurações pede, e a senha é uma só. O histórico diz o que mudou, não quem mudou.
+- Para mudar o servidor ou o usuário do e-mail, é preciso digitar a senha dele de novo. Assim ninguém desvia a senha salva para outro servidor.
 - O painel usa HTTP. Use dentro da rede ou pela VPN, e não o exponha na internet.
 - A varredura não enxerga quem está em casa pela VPN, só a rede local.
 
 - O ARP não diz se um IP foi fixado na mão ou veio do DHCP. Um PC fixado na mão na Zona DHCP não gera aviso; só aparece se causar conflito.
 - Celular usa MAC aleatório, e VMs de um Proxmox com prefixo de MAC trocado ou antigo também podem usar. Se faltar uma VM na lista, busque pelo IP ou MAC dela e corrija o tipo pelo menu da linha.
+
+## Gerar o pacote
+
+`packaging/build-deb.sh` cria o `.deb` em `dist/` a partir do último commit. Precisa só de git e Docker. A versão é a data do commit, então um pacote mais novo sempre atualiza o anterior.
+
+As gems vão compiladas para o Ruby do Ubuntu 24.04 (3.2) e do 26.04 (3.3). Em outra versão, o `apt` recusa a instalação.
 
 ## Testes
 
