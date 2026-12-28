@@ -32,7 +32,7 @@ sudo journalctl -u ip-checker@scan -n 30
 ## Primeiro uso
 
 1. Abra "Sem dono" e cadastre cada equipamento, começando pelo IP da própria VM.
-2. Em "A classificar", diga o que é cada aparelho que o sistema não reconheceu. Confira também o filtro de PCs e celulares.
+2. Em "A classificar", diga o que é cada aparelho que o sistema não reconheceu. PCs e celulares da Zona DHCP não aparecem na lista inicial; para conferir um deles, busque pelo IP ou MAC.
 3. Em "Configurações", confira a faixa de IP, informe o servidor SMTP (nome DNS, como `mail.suaempresa.com.br`, ou IP) e os e-mails e use "Testar", que envia com o que está na tela sem gravar, e depois "Salvar". O envio usa SMTP; IMAP só lê mensagens. O nome é resolvido pelo DNS da VM; se ele só existe na rede interna, a VM precisa usar o DNS interno. Prefira o nome ao IP: ele continua valendo se o IP do servidor mudar e é o que o certificado costuma trazer. Se o servidor local usa certificado próprio, desmarque a verificação.
 4. No roteador, faça o DHCP automático começar em 192.168.0.101. Se ele distribuir IPs abaixo disso, pode entregar um que já está fixo.
 
@@ -94,7 +94,7 @@ Só a tarefa de varredura recebe a permissão de enviar ARP (`CAP_NET_RAW`). O p
 - A varredura não enxerga quem está em casa pela VPN, só a rede local.
 
 - O ARP não diz se um IP foi fixado na mão ou veio do DHCP. Um PC fixado na mão na Zona DHCP não gera aviso; só aparece se causar conflito.
-- Celular usa MAC aleatório, e VMs de um Proxmox com prefixo de MAC trocado ou antigo também podem usar. Confira o filtro de PCs e celulares e corrija pelo menu da linha.
+- Celular usa MAC aleatório, e VMs de um Proxmox com prefixo de MAC trocado ou antigo também podem usar. Se faltar uma VM na lista, busque pelo IP ou MAC dela e corrija o tipo pelo menu da linha.
 
 ## Testes
 

@@ -73,14 +73,15 @@ class IpAddressesController < ApplicationController
       "cadastrados" => @findings.registered,
       "sem-dono" => @findings.unregistered,
       "a-classificar" => @findings.unclassified,
-      "livres" => @findings.free,
-      "pessoais" => @findings.personal
+      "livres" => @findings.free
     }
     @all_tags = @findings.all.flat_map(&:tag_list).uniq.sort
 
-    # Sem filtro, a lista mostra o que interessa: PC e celular da Zona DHCP ficam no filtro próprio.
+    # PC e celular da Zona DHCP só aparecem na busca e em "Em uso agora". Sem isso, uma VM
+    # classificada por engano ficaria escondida e não daria para corrigir o tipo.
+    hidden = params[:q].present? ? %i[free idle] : %i[free idle personal]
     @view = params[:view].presence_in(@groups.keys)
-    @ips = @view ? @groups[@view] : @findings.all.reject { |ip| ip.status.in?(%i[free idle personal]) }
+    @ips = @view ? @groups[@view] : @findings.all.reject { |ip| ip.status.in?(hidden) }
     @ips = @ips.select { |ip| ip.tag_list.include?(params[:tag]) } if params[:tag].present?
     @ips = @ips.select { |ip| matches?(ip, params[:q].strip.downcase) } if params[:q].present?
   end
