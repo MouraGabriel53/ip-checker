@@ -15,6 +15,7 @@ COPY packaging/bundle-config .bundle/config
 RUN bundle install --quiet --jobs 4
 
 FROM gems-24.04 AS package
+RUN apt-get install -y -qq tzdata >/dev/null
 ARG VERSION
 COPY . .
 COPY --from=gems-26.04 /opt/ip-checker/vendor/bundle vendor/bundle
