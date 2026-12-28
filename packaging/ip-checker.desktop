@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=IP Checker
+Comment=IPs fixos da rede e quem usa cada um
+Exec=xdg-open http://localhost:3000
+Icon=ip-checker
+Categories=Network;

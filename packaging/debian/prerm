@@ -1,0 +1,7 @@
+#!/bin/bash
+set -e
+[ -d /run/systemd/system ] || exit 0
+systemctl stop ip-checker-web.service ip-checker-scan.timer ip-checker-scan.path ip-checker-summary.timer ip-checker@scan.service ip-checker@summary.service
+if [ "$1" = remove ]; then
+  systemctl disable --quiet ip-checker-web.service ip-checker-scan.timer ip-checker-scan.path ip-checker-summary.timer
+fi

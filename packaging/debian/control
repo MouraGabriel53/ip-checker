@@ -1,0 +1,10 @@
+Package: ip-checker
+Architecture: amd64
+Maintainer: Gabriel Moura <MouraGabriel53@users.noreply.github.com>
+Section: net
+Priority: optional
+Homepage: https://github.com/MouraGabriel53/ip-checker
+Depends: ruby (>= 1:3.2~), ruby (<< 1:3.4~), ruby-bundler, arp-scan, iproute2, openssl, passwd, systemd
+Description: Mostra quais IPs fixos da rede estão livres e quem usa cada um
+ Varre a rede local por ARP a cada 5 minutos e mostra o resultado em um
+ painel web. Funciona no Ubuntu 24.04 e no 26.04.

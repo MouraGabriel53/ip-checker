@@ -1,0 +1,10 @@
+#!/bin/bash
+set -e
+
+# O README antigo mandava mudar o horário do resumo neste arquivo: só sai se não foi mudado.
+timer=ip-checker-summary.timer
+if [ -f "/etc/systemd/system/$timer" ] && cmp -s "/etc/systemd/system/$timer" "/usr/lib/systemd/system/$timer"; then
+  rm "/etc/systemd/system/$timer"
+fi
+
+exec /opt/ip-checker/deploy/configure.sh
