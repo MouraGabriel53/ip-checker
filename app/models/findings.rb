@@ -7,7 +7,6 @@ class Findings
   def unregistered = with(:unregistered)
   def conflicts = with(:conflict)
   def unclassified = with(:unclassified)
-  def personal = with(:personal)
   def free = with(:free)
   def registered = all.select(&:registered?)
 

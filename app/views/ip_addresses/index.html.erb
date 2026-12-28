@@ -45,14 +45,11 @@
 </div>
 
 <div data-live="tags">
-  <% if @all_tags.any? || filters.any? || @groups["pessoais"].any? %>
+  <% if @all_tags.any? || filters.any? %>
     <div class="tags">
       <% if @all_tags.any? %><span>Tags</span><% end %>
       <% @all_tags.each do |name| %>
         <%= link_to name, root_path(filters(tag: (name unless params[:tag] == name), view: (@view unless @view == "livres"))), "aria-current": ("true" if params[:tag] == name) %>
-      <% end %>
-      <% if @groups["pessoais"].any? %>
-        <%= link_to "PCs e celulares na Zona DHCP: #{@groups["pessoais"].size}", root_path(filters(view: ("pessoais" unless @view == "pessoais"), tag: nil)), "aria-current": ("true" if @view == "pessoais") %>
       <% end %>
       <% if filters.any? %><%= link_to "Limpar filtros", root_path, class: "clear" %><% end %>
     </div>

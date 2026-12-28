@@ -155,6 +155,18 @@ class PanelTest < ActionDispatch::IntegrationTest
     assert_select "dialog .warning", /Zona DHCP/
   end
 
+  test "PC e celular da Zona DHCP ficam fora da lista, mas a busca os encontra para corrigir o tipo" do
+    fake_scan(150 => [ PHONE ])
+    get root_path
+    assert_select "tbody tr", 0
+    assert_select ".tags", 0
+    [ "192.168.0.150", PHONE ].each do |term|
+      get root_path(q: term)
+      assert_select "tbody tr", 1
+      assert_select "#menu-150 button", "Marcar como VM"
+    end
+  end
+
   test "o menu de cada linha só oferece as ações possíveis" do
     fake_scan(10 => [ PC ])
     get root_path
