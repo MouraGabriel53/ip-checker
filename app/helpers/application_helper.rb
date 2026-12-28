@@ -17,8 +17,6 @@ module ApplicationHelper
     ip.device.confirmed_kind ? DeviceKind::LABELS[ip.kind] : "#{DeviceKind::LABELS[ip.kind]}?"
   end
 
-  def last_seen(ip)
-    return "Nunca" unless ip.last_seen_at
-    ip.online?(@last_scan) ? "Agora" : "Há #{time_ago_in_words(ip.last_seen_at)}"
-  end
+  # Conta desde a varredura em que o aparelho respondeu: a tela não sabe o que houve depois dela.
+  def last_seen(ip) = ip.last_seen_at ? "Há #{time_ago_in_words(ip.last_seen_at)}" : "Nunca"
 end

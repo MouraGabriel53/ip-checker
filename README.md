@@ -38,7 +38,7 @@ sudo journalctl -u ip-checker@scan -n 30
 
 ## Varrer na hora
 
-A rede é varrida a cada 5 minutos. Para não esperar, use "Varrer agora" no painel ou `sudo systemctl start ip-checker@scan` no servidor.
+A rede é varrida a cada 5 minutos, e a lista aberta no navegador se atualiza sozinha a cada 1 minuto. "Visto" conta o tempo desde a varredura em que o aparelho respondeu; em verde, os que responderam à última. Para não esperar, use "Varrer agora" no painel ou `sudo systemctl start ip-checker@scan` no servidor.
 
 ## O que gera aviso
 

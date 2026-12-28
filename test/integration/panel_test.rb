@@ -197,6 +197,17 @@ class PanelTest < ActionDispatch::IntegrationTest
     FileUtils.rm_f(ScanRequest.file)
   end
 
+  test "visto conta o tempo desde a varredura, mesmo para quem respondeu à última" do
+    fake_scan(10 => [ PC ], 11 => [ PLC ])
+    travel 5.minutes
+    fake_scan(10 => [ PC ])
+    travel 4.minutes
+    get root_path
+    assert_select ".seen.online", { text: "Há 4 minutos", count: 1 }
+    assert_select ".seen:not(.online)", { text: "Há 9 minutos", count: 1 }
+    %w[last-scan alerts cards tags list].each { |part| assert_select "[data-live=#{part}]", 1 }
+  end
+
   test "salvar mantém o filtro" do
     fake_scan(10 => [ PC ])
     patch ip_address_path(10, view: "sem-dono"), params: { ip_address: registration }
