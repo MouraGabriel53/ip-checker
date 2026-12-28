@@ -59,6 +59,7 @@ if (waiting) {
     if (result.done) location.replace(waiting.dataset.doneUrl)
     else if (Date.now() > deadline) {
       clearInterval(timer)
+      delete waiting.dataset.scanUrl // libera a atualização automática
       waiting.textContent = "A varredura não terminou em 1 minuto. No servidor, veja: journalctl -u ip-checker@scan -n 30"
     }
   }, 1500)
@@ -71,25 +72,47 @@ if (search) {
   let timer
   let request
 
-  const run = async () => {
-    clearTimeout(timer)
+  const load = async (canReplace = () => true) => {
     request?.abort() // uma resposta antiga não pode sobrescrever a mais nova
     request = new AbortController()
     const url = new URL(search.action)
     for (const [name, value] of new FormData(search)) if (value.trim()) url.searchParams.set(name, value)
 
+    const response = await fetch(url, { signal: request.signal })
+    if (!response.ok) throw new Error(response.status)
+    const page = new DOMParser().parseFromString(await response.text(), "text/html")
+    const parts = [...document.querySelectorAll("[data-live]")]
+      .map((part) => [part, page.querySelector(`[data-live="${part.dataset.live}"]`)])
+    if (parts.some(([, fresh]) => !fresh)) throw new Error("a resposta não é a lista")
+    if (!canReplace()) return
+
+    const scrolled = document.querySelector(".scroll")?.scrollLeft
+    // Trocar só o que mudou evita que o leitor de tela repita os mesmos alertas.
+    for (const [part, fresh] of parts) if (part.outerHTML !== fresh.outerHTML) part.replaceWith(fresh)
+    if (scrolled) document.querySelector(".scroll")?.scrollTo(scrolled, 0)
+    history.replaceState(null, "", url) // sem criar uma entrada no Voltar por letra
+    document.querySelector("[data-offline]").hidden = true
+  }
+
+  const run = async () => {
+    clearTimeout(timer)
     try {
-      const response = await fetch(url, { signal: request.signal })
-      if (!response.ok) throw new Error(response.status)
-      const page = new DOMParser().parseFromString(await response.text(), "text/html")
-      for (const part of document.querySelectorAll("[data-live]")) {
-        part.replaceWith(page.querySelector(`[data-live="${part.dataset.live}"]`))
-      }
-      history.replaceState(null, "", url) // sem criar uma entrada no Voltar por letra
+      await load()
     } catch (error) {
       if (error.name !== "AbortError") search.submit()
     }
   }
+
+  // A cada minuto, sem varrer: só relê o banco. Popup ou menu aberto adia para o minuto seguinte.
+  const idle = () => !document.querySelector("dialog[open], .menu-popup:popover-open, [data-scan-url]")
+  setInterval(async () => {
+    if (!idle()) return
+    try {
+      await load(idle)
+    } catch (error) {
+      if (error.name !== "AbortError") document.querySelector("[data-offline]").hidden = false
+    }
+  }, 60_000)
 
   search.addEventListener("input", (event) => {
     clearTimeout(timer)

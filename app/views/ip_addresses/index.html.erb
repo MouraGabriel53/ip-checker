@@ -1,12 +1,14 @@
 <% content_for :title, @ip.address if @ip && !@choosing %>
 <div class="heading">
   <h1>IPs da rede</h1>
-  <% if @last_scan %><p>Última varredura: <%= l @last_scan.created_at, format: :short %></p><% end %>
+  <p data-live="last-scan"><% if @last_scan %>Última varredura: <%= l @last_scan.created_at, format: :short %><% end %></p>
 </div>
 
 <% if params[:waiting] %>
   <p class="message" role="status" data-scan-url="<%= scan_path(after: params[:waiting]) %>" data-done-url="<%= root_path(filters) %>">Varrendo a rede. A lista atualiza sozinha em alguns segundos.</p>
 <% end %>
+<p class="message warning" role="status" data-offline hidden>O painel não respondeu à última atualização. A lista abaixo pode estar desatualizada.</p>
+<div data-live="alerts">
 <% if @scan_error %>
   <p class="message problem" role="alert"><strong>A última varredura falhou.</strong> <%= @scan_error %></p>
 <% end %>
@@ -24,6 +26,7 @@
 <% if @last_scan && MailSetting.current.low_free?(@groups["livres"].size) %>
   <p class="message warning"><strong>Restam <%= @groups["livres"].size %> IPs livres na Zona Fixa.</strong></p>
 <% end %>
+</div>
 
 <div class="cards" data-live="cards">
   <% { "uso" => "Em uso agora", "cadastrados" => "Cadastrados", "sem-dono" => "Sem dono",
